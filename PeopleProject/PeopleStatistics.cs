@@ -6,7 +6,7 @@ namespace PeopleProject
 {
     public class PeopleStatistics
     {
-        private List<Person> _people;
+        private List<Person> _people = new List<Person>();
 
         public List<Person> People
         {
@@ -25,49 +25,83 @@ namespace PeopleProject
             People = people;
         }
 
+        private void ThrowIfEmpty()
+        {
+            if (_people.Count == 0)
+                throw new InvalidOperationException("The people list is empty.");
+        }
+
         public double GetAverageAge()
         {
-            return _people.Any()
-                ? _people.Average(p => p.Age)
-                : 0;
+            ThrowIfEmpty();
+
+            int sum = 0;
+            foreach (Person person in _people)
+            {
+                sum += person.Age;
+            }
+
+            return (double)sum / _people.Count;
         }
 
         public int GetNumberOfStudents()
         {
-            return _people.Count(p => p.IsStudent);
+            ThrowIfEmpty();
+
+            int count = 0;
+            foreach (Person person in _people)
+            {
+                if (person.IsStudent)
+                    count++;
+            }
+
+            return count;
         }
 
-        public Person? GetPersonWithHighestScore()
+        public Person GetPersonWithHighestScore()
         {
-            return _people
-                .OrderByDescending(p => p.Score)
-                .FirstOrDefault();
+            ThrowIfEmpty();
+
+            Person highest = _people[0];
+
+            for (int i = 1; i < _people.Count; i++)
+            {
+                if (_people[i].Score > highest.Score)
+                    highest = _people[i];
+            }
+
+            return highest;
         }
 
         public double GetAverageScoreOfStudents()
         {
-            var totalScore = 0;
-            var studentCount = 0;
+            ThrowIfEmpty();
 
-            foreach (var person in _people)
+            int scoreSum = 0;
+            int studentCount = 0;
+
+            foreach (Person person in _people)
             {
                 if (!person.IsStudent)
                     continue;
 
-                totalScore += person.Score;
+                scoreSum += person.Score;
                 studentCount++;
             }
 
-            return studentCount == 0
-                ? 0
-                : (double)totalScore / studentCount;
+            if (studentCount == 0)
+                throw new InvalidOperationException("No students in the list.");
+
+            return (double)scoreSum / studentCount;
         }
 
-        public Person? GetOldestStudent()
+        public Person GetOldestStudent()
         {
+            ThrowIfEmpty();
+
             Person? oldest = null;
 
-            foreach (var person in _people)
+            foreach (Person person in _people)
             {
                 if (!person.IsStudent)
                     continue;
@@ -76,12 +110,17 @@ namespace PeopleProject
                     oldest = person;
             }
 
+            if (oldest == null)
+                throw new InvalidOperationException("No students in the list.");
+
             return oldest;
         }
 
         public bool IsAnyoneFailing()
         {
-            foreach (var person in _people)
+            ThrowIfEmpty();
+
+            foreach (Person person in _people)
             {
                 if (person.Score < 40)
                     return true;
